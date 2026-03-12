@@ -14,6 +14,7 @@ interface PieChartProps {
   labels: string[];
   values: number[];
   height?: number | string;
+  isFull?: boolean;
 }
 
 const COLORS = [
@@ -29,7 +30,7 @@ const COLORS = [
   "rgba(56, 189, 248, 0.85)",
 ];
 
-export default function PieChart({ labels, values, height }: PieChartProps) {
+export default function PieChart({ labels, values, height, isFull }: PieChartProps) {
   const data = {
     labels,
     datasets: [
@@ -70,7 +71,10 @@ export default function PieChart({ labels, values, height }: PieChartProps) {
   };
 
   return (
-    <div className="chart-container" style={height ? { height } : undefined}>
+    <div 
+      className={`chart-container ${isFull ? "chart-container--full" : ""}`} 
+      style={{ "--chart-height": height } as React.CSSProperties}
+    >
       <Pie data={data} options={options} />
     </div>
   );

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, UploadFile, File
+import shutil
+from pathlib import Path
+import app.config as config
 
 from app.models.responses import (
     DatasetListResponse,
@@ -78,3 +81,23 @@ async def get_dataset_stats(
         raise HTTPException(status_code=404, detail="Dataset not found")
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/datasets/upload")
+async def upload_dataset(file: UploadFile = File(...)) -> dict[str, str]:
+    """Sube un archivo CSV a la carpeta de datos."""
+    filename = file.filename
+    if not filename or not filename.endswith(".csv"):
+        raise HTTPException(
+            status_code=400, detail="Solo se permiten archivos .csv válidos"
+        )
+
+    try:
+        dest_path = config.DATA_DIR / filename
+        with dest_path.open("wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+        return {"status": "success", "filename": filename}
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, detail=f"Error al guardar el archivo: {str(e)}"
+        )

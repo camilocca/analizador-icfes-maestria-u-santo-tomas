@@ -4,6 +4,8 @@ import DatasetSelector from "../../components/DatasetSelector/DatasetSelector";
 import { useDashboardLogic } from "./useDashboardLogic";
 import InfoCards from "./components/InfoCards";
 import AnalysisControls from "./components/AnalysisControls";
+import FileUploader from "../../components/FileUploader/FileUploader";
+import ProgressBar from "../../components/ProgressBar/ProgressBar";
 
 const DataTable = lazy(() => import("../../components/DataTable/DataTable"));
 const ResultsGrid = lazy(() => import("./components/ResultsGrid"));
@@ -15,19 +17,32 @@ export default function DashboardPage() {
 
   return (
     <div className="dashboard">
-      {/* ── Selector de dataset ── */}
-      <section className="dashboard__section dashboard__selector">
-        {state.listLoading ? (
-          <div className="dashboard__loading">Cargando datasets...</div>
-        ) : (
-          state.datasetList && (
-            <DatasetSelector
-              datasets={state.datasetList.datasets}
-              value={state.selectedDataset}
-              onChange={actions.setSelectedDataset}
-            />
-          )
-        )}
+      {/* ── Selector de dataset y subida ── */}
+      <section className="dashboard__section">
+        <div className="dashboard__header-grid">
+          <div className="dashboard__selector">
+            <h2 className="dashboard__section-title">
+              <span>📁</span> Seleccionar Dataset
+            </h2>
+            {state.listLoading ? (
+              <div className="dashboard__loading">Cargando datasets...</div>
+            ) : (
+              state.datasetList && (
+                <DatasetSelector
+                  datasets={state.datasetList.datasets}
+                  value={state.selectedDataset}
+                  onChange={actions.setSelectedDataset}
+                />
+              )
+            )}
+          </div>
+          <div className="dashboard__uploader">
+            <h2 className="dashboard__section-title">
+              <span>🚀</span> Cargar nuevos datos
+            </h2>
+            <FileUploader onUploadSuccess={actions.refreshDatasets} />
+          </div>
+        </div>
       </section>
 
       {/* ── Info cards ── */}
@@ -78,7 +93,18 @@ export default function DashboardPage() {
         columnCategories={state.columnCategories}
         suggestedPresets={state.suggestedPresets}
         applyPreset={actions.applyPreset}
+        activePresetId={state.activePresetId}
       />
+
+      {/* Barra de progreso de cálculo */}
+      {(state.statsLoading || state.computationProgress > 0) && (
+        <section className="dashboard__section dashboard__section--progress">
+          <ProgressBar 
+            progress={state.computationProgress} 
+            label={state.computationProgress >= 100 ? "¡Listo! Procesando resultados..." : "Analizando datos con Polars..."} 
+          />
+        </section>
+      )}
 
       {/* ── Gráficos y Resultados ── */}
       {state.statsLoading ? (

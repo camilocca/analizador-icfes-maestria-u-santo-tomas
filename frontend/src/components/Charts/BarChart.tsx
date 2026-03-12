@@ -12,13 +12,13 @@ import {
 import { Bar } from "react-chartjs-2";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
-
 interface BarChartProps {
   labels: string[];
   values: number[];
   label: string;
   color?: string;
   height?: number | string;
+  isFull?: boolean;
 }
 
 const COLORS = [
@@ -32,7 +32,7 @@ const COLORS = [
   "rgba(34, 197, 94, 0.8)",
 ];
 
-export default function BarChart({ labels, values, label, color, height }: BarChartProps) {
+export default function BarChart({ labels, values, label, color, height, isFull }: BarChartProps) {
   const backgroundColors = color
     ? labels.map(() => color)
     : labels.map((_, i) => COLORS[i % COLORS.length]);
@@ -84,7 +84,10 @@ export default function BarChart({ labels, values, label, color, height }: BarCh
   };
 
   return (
-    <div className="chart-container" style={height ? { height } : undefined}>
+    <div 
+      className={`chart-container ${isFull ? "chart-container--full" : ""}`} 
+      style={{ "--chart-height": height } as React.CSSProperties}
+    >
       <Bar data={data} options={options} />
     </div>
   );

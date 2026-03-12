@@ -29,6 +29,7 @@ interface TimeSeriesChartProps {
   label: string;
   color?: string;
   height?: number | string;
+  isFull?: boolean;
 }
 
 export default function TimeSeriesChart({
@@ -36,6 +37,7 @@ export default function TimeSeriesChart({
   label,
   color = "rgba(99, 102, 241, 1)",
   height,
+  isFull,
 }: TimeSeriesChartProps) {
   const labels = chartData.map((d) => String(d.x));
   const values = chartData.map((d) => d.y);
@@ -90,7 +92,10 @@ export default function TimeSeriesChart({
   };
 
   return (
-    <div className="chart-container" style={height ? { height } : undefined}>
+    <div 
+      className={`chart-container ${isFull ? "chart-container--full" : ""}`} 
+      style={{ "--chart-height": height } as React.CSSProperties}
+    >
       <Line data={data} options={options} />
     </div>
   );

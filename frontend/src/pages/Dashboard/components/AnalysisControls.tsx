@@ -21,10 +21,10 @@ interface AnalysisControlsProps {
   handleComputeStats: () => void;
   statsLoading: boolean;
   statsError: string | null;
-  // Sugerencias
   columnCategories: { [key: string]: string[] };
   suggestedPresets: { id: string; name: string }[];
   applyPreset: (id: string) => void;
+  activePresetId: string;
 }
 
 export default function AnalysisControls({
@@ -50,6 +50,7 @@ export default function AnalysisControls({
   columnCategories,
   suggestedPresets,
   applyPreset,
+  activePresetId,
 }: AnalysisControlsProps) {
   // Función helper para obtener la categoría de una columna
   const getColCategory = (col: string) => {
@@ -102,7 +103,7 @@ export default function AnalysisControls({
             onChange={(e) => {
               if (e.target.value) applyPreset(e.target.value);
             }}
-            value=""
+            value={activePresetId}
           >
             <option value="" disabled>Selecciona una sugerencia...</option>
             {suggestedPresets.map((p) => (

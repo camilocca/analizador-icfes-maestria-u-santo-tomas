@@ -6,7 +6,24 @@
 
 /* ─── Selector ─── */
 .dashboard__selector {
-  max-width: 600px;
+  flex: 1;
+}
+
+.dashboard__header-grid {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.dashboard__uploader {
+  flex: 1;
+  min-width: 300px;
+}
+
+.dashboard__section--progress {
+  padding: 1rem 1.5rem;
+  border-left: 4px solid var(--accent-primary);
 }
 
 /* ─── Sections ─── */

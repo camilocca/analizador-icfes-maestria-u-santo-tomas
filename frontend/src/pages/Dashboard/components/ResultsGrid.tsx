@@ -39,7 +39,8 @@ export default function ResultsGrid({ chartData, selectedAgg, statsResult }: Res
             labels={chartData.labels}
             values={chartData.datasets[0].values}
             label={`${selectedAgg} - ${chartData.datasets[0].key}`}
-            height={isModal ? 500 : undefined}
+            height={isModal ? 650 : undefined}
+            isFull={isModal}
           />
         );
       case "line":
@@ -50,7 +51,8 @@ export default function ResultsGrid({ chartData, selectedAgg, statsResult }: Res
               y: chartData.datasets[0].values[i],
             }))}
             label={`${selectedAgg} - ${chartData.datasets[0].key}`}
-            height={isModal ? 500 : undefined}
+            height={isModal ? 650 : undefined}
+            isFull={isModal}
           />
         );
       case "pie":
@@ -58,7 +60,8 @@ export default function ResultsGrid({ chartData, selectedAgg, statsResult }: Res
           <PieChart
             labels={chartData.labels}
             values={chartData.datasets[0].values}
-            height={isModal ? 500 : undefined}
+            height={isModal ? 650 : undefined}
+            isFull={isModal}
           />
         );
       default:

@@ -8,20 +8,25 @@ const AGG_OPTIONS = ["count", "mean", "sum", "min", "max"];
 const COLUMN_CATEGORIES = {
   academic: [
     "punt_global", "punt_matematicas", "punt_lectura_critica", 
-    "punt_ingles", "punt_c_naturales", "punt_sociales_ciudadanas"
+    "punt_ingles", "punt_c_naturales", "punt_sociales_ciudadanas",
+    "percentil_global", "percentil_matematicas", "percentil_lectura_critica"
   ],
   geographic: [
-    "cole_depto_ubicacion", "cole_mcpio_ubicacion", "estu_depto_reside"
+    "cole_depto_ubicacion", "cole_mcpio_ubicacion", "estu_depto_reside", 
+    "estu_mcpio_reside", "estu_mcpio_presentacion", "estu_depto_presentacion"
   ],
   institutional: [
-    "cole_naturaleza", "cole_area_ubicacion", "cole_jornada", "cole_bilingue"
+    "cole_naturaleza", "cole_area_ubicacion", "cole_jornada", "cole_bilingue",
+    "cole_caracter", "cole_genero", "cole_nombre_establecimiento", "cole_sede_principal"
   ],
   socioeconomic: [
-    "fami_estratovivienda", "estu_nse_individual", 
-    "fami_educacionmadre", "fami_tieneinternet", "fami_tienecomputador"
+    "fami_estratovivienda", "estu_nse_individual", "estu_nse_establecimiento",
+    "fami_educacionmadre", "fami_educacionpadre", "fami_tieneinternet", 
+    "fami_tienecomputador", "fami_personashogar", "fami_situacioneconomica"
   ],
   personal: [
-    "estu_genero", "estu_dedicacionlecturadiaria", "estu_horassemanatrabaja"
+    "estu_genero", "estu_dedicacionlecturadiaria", "estu_horassemanatrabaja",
+    "estu_tipodocumento", "estu_nacionalidad", "estu_estadocivil"
   ]
 };
 
@@ -108,10 +113,14 @@ export function useDashboardLogic() {
   const [sortDescending, setSortDescending] = useState<boolean>(true);
   const [topN, setTopN] = useState<number | "all">("all");
 
+  /* ── Preset Activo ── */
+  const [activePresetId, setActivePresetId] = useState<string>("");
+
   /* ── Resultado de stats ── */
   const [statsResult, setStatsResult] = useState<DatasetStatsResponse | null>(null);
   const [statsLoading, setStatsLoading] = useState(false);
   const [statsError, setStatsError] = useState<string | null>(null);
+  const [computationProgress, setComputationProgress] = useState(0);
 
   /* ── Seleccionar primer dataset al cargar ── */
   useEffect(() => {
@@ -145,6 +154,7 @@ export function useDashboardLogic() {
       setSortDescending(true);
       setTopN("all");
       setStatsResult(null);
+      setActivePresetId("");
     });
   }, [selectedDataset]);
 
@@ -153,6 +163,19 @@ export function useDashboardLogic() {
     if (!selectedDataset || selectedValueCols.length === 0) return;
     setStatsLoading(true);
     setStatsError(null);
+    setComputationProgress(0);
+
+    // Simular progreso
+    const progressInterval = setInterval(() => {
+      setComputationProgress(prev => {
+        if (prev >= 90) {
+          clearInterval(progressInterval);
+          return 90;
+        }
+        return prev + Math.random() * 15;
+      });
+    }, 200);
+
     try {
       const result = await getDatasetStats(selectedDataset, {
         columns: selectedValueCols,
@@ -162,11 +185,15 @@ export function useDashboardLogic() {
         sort_descending: sortDescending,
         limit: topN === "all" ? undefined : topN,
       });
+      setComputationProgress(100);
       setStatsResult(result);
     } catch (err: unknown) {
       setStatsError(err instanceof Error ? err.message : "Error desconocido");
     } finally {
+      clearInterval(progressInterval);
       setStatsLoading(false);
+      // Reset progreso después de un momento
+      setTimeout(() => setComputationProgress(0), 1000);
     }
   }, [selectedDataset, selectedValueCols, selectedGroupBy, selectedAgg, selectedSortBy, sortDescending, topN]);
 
@@ -213,6 +240,7 @@ export function useDashboardLogic() {
   );
 
   const toggleValueCol = (col: string) => {
+    setActivePresetId("");
     setSelectedValueCols((prev) =>
       prev.includes(col) ? prev.filter((c) => c !== col) : [...prev, col]
     );
@@ -225,7 +253,7 @@ export function useDashboardLogic() {
   );
 
   /* ── Aplicar Preset ── */
-  const applyPreset = (presetId: string) => {
+  const applyPreset = useCallback((presetId: string) => {
     const preset = SUGGESTED_PRESETS.find(p => p.id === presetId);
     if (!preset) return;
 
@@ -236,9 +264,36 @@ export function useDashboardLogic() {
     setSelectedSortBy(config.sort_by);
     setSortDescending(config.sort_desc);
     setTopN(config.limit as number | "all");
-    
-    // Auto-ejecutar opcionalmente o dejar que el usuario lo vea primero
-    // handleComputeStats(); 
+    setActivePresetId(presetId);
+  }, []);
+
+  // Auto-calcular cuando el preset cambia y es válido
+  useEffect(() => {
+    if (activePresetId && selectedDataset) {
+      handleComputeStats();
+    }
+  }, [activePresetId, selectedDataset, handleComputeStats]);
+
+  // Wrappers para detectar cambios manuales y limpiar preset
+  const setGroupByManual = (val: string) => {
+    setSelectedGroupBy(val);
+    setActivePresetId("");
+  };
+  const setAggManual = (val: string) => {
+    setSelectedAgg(val);
+    setActivePresetId("");
+  };
+  const setSortByManual = (val: string) => {
+    setSelectedSortBy(val);
+    setActivePresetId("");
+  };
+  const setSortDescManual = (val: boolean) => {
+    setSortDescending(val);
+    setActivePresetId("");
+  };
+  const setTopNManual = (val: number | "all") => {
+    setTopN(val);
+    setActivePresetId("");
   };
 
   return {
@@ -266,17 +321,23 @@ export function useDashboardLogic() {
       aggOptions: AGG_OPTIONS,
       columnCategories: COLUMN_CATEGORIES,
       suggestedPresets: SUGGESTED_PRESETS,
+      activePresetId,
+      computationProgress,
     },
     actions: {
       setSelectedDataset,
-      setSelectedGroupBy,
-      setSelectedAgg,
-      setSelectedSortBy,
-      setSortDescending,
-      setTopN,
+      setSelectedGroupBy: setGroupByManual,
+      setSelectedAgg: setAggManual,
+      setSelectedSortBy: setSortByManual,
+      setSortDescending: setSortDescManual,
+      setTopN: setTopNManual,
       toggleValueCol,
       handleComputeStats,
       applyPreset,
+      refreshDatasets: () => {
+        // Esto triggerea el hook de useDatasetList indirectamente si cambia la data o simplemente recargamos
+        window.location.reload(); // Simple por ahora, o podríamos resetear el estado si useDatasetList tuviera un refetch
+      }
     },
   };
 }
