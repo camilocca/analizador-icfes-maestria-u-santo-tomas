@@ -1,0 +1,95 @@
+.tooltip-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: help;
+}
+
+.tooltip-content {
+  position: absolute;
+  background: rgba(15, 23, 42, 0.95);
+  color: #e2e8f0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: normal;
+  width: max-content;
+  max-width: 250px;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    visibility 0.2s,
+    transform 0.2s;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  text-align: center;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  line-height: 1.4;
+}
+
+.tooltip-wrapper:hover .tooltip-content {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tooltip-content--top {
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(0);
+}
+.tooltip-wrapper:hover .tooltip-content--top {
+  transform: translateX(-50%) translateY(-8px);
+}
+
+.tooltip-content--bottom {
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(0);
+}
+.tooltip-wrapper:hover .tooltip-content--bottom {
+  transform: translateX(-50%) translateY(8px);
+}
+
+.tooltip-content--left {
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%) translateX(0);
+}
+.tooltip-wrapper:hover .tooltip-content--left {
+  transform: translateY(-50%) translateX(-8px);
+}
+
+.tooltip-content--right {
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%) translateX(0);
+}
+.tooltip-wrapper:hover .tooltip-content--right {
+  transform: translateY(-50%) translateX(8px);
+}
+
+/* Icono de ayuda por defecto */
+.help-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.2);
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  font-weight: bold;
+  margin-left: 0.4rem;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.tooltip-wrapper:hover .help-icon {
+  background: var(--accent-primary);
+  color: #fff;
+}

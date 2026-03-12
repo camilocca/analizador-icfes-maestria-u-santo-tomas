@@ -1,0 +1,31 @@
+student_id,name,math_score,reading_score,science_score,social_score,english_score,total,school_type,department
+1001,Estudiante_001,72,68,75,70,65,350,Público,Cundinamarca
+1002,Estudiante_002,85,90,82,88,91,436,Privado,Antioquia
+1003,Estudiante_003,60,55,58,62,50,285,Público,Valle del Cauca
+1004,Estudiante_004,93,88,95,90,87,453,Privado,Bogotá
+1005,Estudiante_005,78,72,80,75,70,375,Público,Santander
+1006,Estudiante_006,65,70,62,68,72,337,Público,Atlántico
+1007,Estudiante_007,88,85,90,86,83,432,Privado,Bogotá
+1008,Estudiante_008,71,65,73,69,60,338,Público,Bolívar
+1009,Estudiante_009,95,92,97,93,90,467,Privado,Antioquia
+1010,Estudiante_010,55,50,52,58,48,263,Público,Nariño
+1011,Estudiante_011,82,78,85,80,76,401,Privado,Cundinamarca
+1012,Estudiante_012,67,63,70,65,61,326,Público,Cauca
+1013,Estudiante_013,90,87,92,89,85,443,Privado,Bogotá
+1014,Estudiante_014,73,69,76,72,66,356,Público,Tolima
+1015,Estudiante_015,86,82,88,84,80,420,Privado,Valle del Cauca
+1016,Estudiante_016,58,54,60,56,52,280,Público,Magdalena
+1017,Estudiante_017,91,88,93,90,86,448,Privado,Santander
+1018,Estudiante_018,69,64,72,67,62,334,Público,Huila
+1019,Estudiante_019,84,80,87,83,78,412,Privado,Antioquia
+1020,Estudiante_020,76,71,79,74,68,368,Público,Boyacá
+1021,Estudiante_021,62,57,65,60,55,299,Público,Cesar
+1022,Estudiante_022,97,94,98,95,92,476,Privado,Bogotá
+1023,Estudiante_023,70,66,74,68,63,341,Público,Meta
+1024,Estudiante_024,87,83,89,85,81,425,Privado,Cundinamarca
+1025,Estudiante_025,64,59,66,63,57,309,Público,Sucre
+1026,Estudiante_026,92,89,94,91,88,454,Privado,Valle del Cauca
+1027,Estudiante_027,75,70,78,73,67,363,Público,Norte de Santander
+1028,Estudiante_028,80,76,83,79,74,392,Privado,Atlántico
+1029,Estudiante_029,56,52,59,55,49,271,Público,Chocó
+1030,Estudiante_030,89,86,91,88,84,438,Privado,Bogotá

@@ -1,0 +1,48 @@
+# Common
+.DS_Store
+*.swp
+*.bak
+*.tmp
+*.temp
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.local
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+dist-ssr/
+frontend/dist-ssr/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Python / Backend
+__pycache__/
+backend/**/__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.env
+.mypy_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data Files (Excluding small examples or notebooks)
+backend/data/*
+!backend/data/merge-data.ipynb
+!backend/data/ejemplo_icfes.csv
+!backend/data/resultados_icfes.csv
+
+# Docker
+.dockerignore
+
+spec*

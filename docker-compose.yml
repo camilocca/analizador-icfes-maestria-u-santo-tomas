@@ -1,0 +1,58 @@
+version: "3.9"
+
+services:
+  # ── Backend en Modo Desarrollo (Hot-Reload) ──
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: runtime
+    container_name: csv-dashboard-backend
+    working_dir: /app/backend
+    # Arrancar uvicorn directamente con autoreload activado mapeando el host
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    volumes:
+      # Sincronizar directorio backend (código fuente y data compartida detectada en tiempo real)
+      - ./backend:/app/backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8000/api/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+
+  # ── Frontend en Modo Desarrollo (Vite HMR) ──
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: frontend-builder
+    container_name: csv-dashboard-frontend
+    # Usar npm run dev con polling (si es necesario) para reflejar cambios en tiempo real
+    command: npm run dev
+    ports:
+      - "80:5173"  # Mapear el puerto 80 local al 5173 de Vite
+    volumes:
+      # Sincronizar directorio frontend
+      - ./frontend:/app/frontend
+      # Evitar que el montaje local pise la carpeta node_modules del contenedor Node
+      - /app/frontend/node_modules
+    environment:
+      # Redireccionar el proxy del Vite al DNS del backend del docker compose
+      - BACKEND_URL=http://backend:8000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # ── Servicio de tests: ejecuta todas las pruebas y termina ──
+  tests:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: runtime
+    container_name: csv-dashboard-tests
+    command: /app/run-tests.sh
+    profiles:
+      - test
